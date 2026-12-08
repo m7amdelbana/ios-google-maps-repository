@@ -87,8 +87,13 @@ class GoogleMapsRepository {
         }
         
         let task = URLSession.shared.dataTask(with: url) { data, response, error in
+            guard let data = data, error == nil else {
+                completion(.failure(error?.localizedDescription ?? "No data"))
+                return
+            }
+
             do {
-                let apiData = try JSONSerialization.jsonObject(with: data!, options: [])
+                let apiData = try JSONSerialization.jsonObject(with: data, options: [])
                 
                 guard let dic = apiData as? [String:Any],
                       let rows = dic["rows"] as? [[String : Any]] else {
